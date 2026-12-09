@@ -61,6 +61,11 @@ Optional:
         - request_body_check (optional)
         - request_body_enforcement (optional)
         - request_body_inspect_limit_in_kb (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -134,6 +139,12 @@ EOT
       request_body_check               = optional(bool)
       request_body_enforcement         = optional(bool)
       request_body_inspect_limit_in_kb = optional(number)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {

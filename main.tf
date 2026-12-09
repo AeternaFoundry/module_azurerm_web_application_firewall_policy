@@ -111,5 +111,15 @@ resource "azurerm_web_application_firewall_policy" "web_application_firewall_pol
       request_body_inspect_limit_in_kb = policy_settings.value.request_body_inspect_limit_in_kb
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
