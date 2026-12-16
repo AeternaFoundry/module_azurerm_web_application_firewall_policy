@@ -182,6 +182,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.web_application_firewall_policies : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.web_application_firewall_policies : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -217,7 +225,7 @@ EOT
         v.custom_rules == null || alltrue([for item in v.custom_rules : (contains(["Allow", "Block", "Log", "JSChallenge"], item.action))])
       )
     ])
-    error_message = "must be one of: Allow, Block, Log, JSChallenge"
+    error_message = "must be one of: \"Allow\", \"Block\", \"Log\", \"JSChallenge\""
   }
   validation {
     condition = alltrue([
@@ -225,7 +233,7 @@ EOT
         v.custom_rules == null || alltrue([for item in v.custom_rules : (alltrue([for item in item.match_conditions : (alltrue([for item in item.match_variables : (contains(["PostArgs", "QueryString", "RemoteAddr", "RequestBody", "RequestCookies", "RequestHeaders", "RequestMethod", "RequestUri"], item.variable_name))]))]))])
       )
     ])
-    error_message = "must be one of: PostArgs, QueryString, RemoteAddr, RequestBody, RequestCookies, RequestHeaders, RequestMethod, RequestUri"
+    error_message = "must be one of: \"PostArgs\", \"QueryString\", \"RemoteAddr\", \"RequestBody\", \"RequestCookies\", \"RequestHeaders\", \"RequestMethod\", \"RequestUri\""
   }
   validation {
     condition = alltrue([
@@ -233,7 +241,7 @@ EOT
         v.custom_rules == null || alltrue([for item in v.custom_rules : (alltrue([for item in item.match_conditions : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GeoMatch", "GreaterThan", "GreaterThanOrEqual", "IPMatch", "LessThan", "LessThanOrEqual", "Regex"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GeoMatch, GreaterThan, GreaterThanOrEqual, IPMatch, LessThan, LessThanOrEqual, Regex"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GeoMatch\", \"GreaterThan\", \"GreaterThanOrEqual\", \"IPMatch\", \"LessThan\", \"LessThanOrEqual\", \"Regex\""
   }
   validation {
     condition = alltrue([
@@ -241,7 +249,7 @@ EOT
         v.custom_rules == null || alltrue([for item in v.custom_rules : (alltrue([for item in item.match_conditions : (item.transforms == null || (alltrue([for x in item.transforms : contains(["HtmlEntityDecode", "Lowercase", "RemoveNulls", "Trim", "UrlDecode", "UrlEncode", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: HtmlEntityDecode, Lowercase, RemoveNulls, Trim, UrlDecode, UrlEncode, Uppercase"
+    error_message = "must be one of: \"HtmlEntityDecode\", \"Lowercase\", \"RemoveNulls\", \"Trim\", \"UrlDecode\", \"UrlEncode\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -249,7 +257,7 @@ EOT
         v.custom_rules == null || alltrue([for item in v.custom_rules : (contains(["Invalid", "MatchRule", "RateLimitRule"], item.rule_type))])
       )
     ])
-    error_message = "must be one of: Invalid, MatchRule, RateLimitRule"
+    error_message = "must be one of: \"Invalid\", \"MatchRule\", \"RateLimitRule\""
   }
   validation {
     condition = alltrue([
@@ -257,7 +265,7 @@ EOT
         v.custom_rules == null || alltrue([for item in v.custom_rules : (item.rate_limit_duration == null || (contains(["FiveMins", "OneMin"], item.rate_limit_duration)))])
       )
     ])
-    error_message = "must be one of: FiveMins, OneMin"
+    error_message = "must be one of: \"FiveMins\", \"OneMin\""
   }
   validation {
     condition = alltrue([
@@ -273,7 +281,7 @@ EOT
         v.custom_rules == null || alltrue([for item in v.custom_rules : (item.group_rate_limit_by == null || (contains(["ClientAddr", "ClientAddrXFFHeader", "GeoLocation", "GeoLocationXFFHeader", "None"], item.group_rate_limit_by)))])
       )
     ])
-    error_message = "must be one of: ClientAddr, ClientAddrXFFHeader, GeoLocation, GeoLocationXFFHeader, None"
+    error_message = "must be one of: \"ClientAddr\", \"ClientAddrXFFHeader\", \"GeoLocation\", \"GeoLocationXFFHeader\", \"None\""
   }
   validation {
     condition = alltrue([
@@ -281,7 +289,7 @@ EOT
         v.managed_rules.exclusion == null || alltrue([for item in v.managed_rules.exclusion : (contains(["RequestArgKeys", "RequestArgNames", "RequestArgValues", "RequestCookieKeys", "RequestCookieNames", "RequestCookieValues", "RequestHeaderKeys", "RequestHeaderNames", "RequestHeaderValues"], item.match_variable))])
       )
     ])
-    error_message = "must be one of: RequestArgKeys, RequestArgNames, RequestArgValues, RequestCookieKeys, RequestCookieNames, RequestCookieValues, RequestHeaderKeys, RequestHeaderNames, RequestHeaderValues"
+    error_message = "must be one of: \"RequestArgKeys\", \"RequestArgNames\", \"RequestArgValues\", \"RequestCookieKeys\", \"RequestCookieNames\", \"RequestCookieValues\", \"RequestHeaderKeys\", \"RequestHeaderNames\", \"RequestHeaderValues\""
   }
   validation {
     condition = alltrue([
@@ -289,7 +297,7 @@ EOT
         v.managed_rules.exclusion == null || alltrue([for item in v.managed_rules.exclusion : (contains(["Contains", "EndsWith", "Equals", "EqualsAny", "StartsWith"], item.selector_match_operator))])
       )
     ])
-    error_message = "must be one of: Contains, EndsWith, Equals, EqualsAny, StartsWith"
+    error_message = "must be one of: \"Contains\", \"EndsWith\", \"Equals\", \"EqualsAny\", \"StartsWith\""
   }
   validation {
     condition = alltrue([
@@ -305,7 +313,7 @@ EOT
         alltrue([for item in v.managed_rules.managed_rule_set : (item.rule_group_override == null || alltrue([for item in item.rule_group_override : (item.rule == null || alltrue([for item in item.rule : (item.action == null || (contains(["Allow", "AnomalyScoring", "Block", "JSChallenge", "Log"], item.action)))]))]))])
       )
     ])
-    error_message = "must be one of: Allow, AnomalyScoring, Block, JSChallenge, Log"
+    error_message = "must be one of: \"Allow\", \"AnomalyScoring\", \"Block\", \"JSChallenge\", \"Log\""
   }
   validation {
     condition = alltrue([
@@ -313,7 +321,7 @@ EOT
         v.policy_settings == null || (v.policy_settings.mode == null || (contains(["Detection", "Prevention"], v.policy_settings.mode)))
       )
     ])
-    error_message = "must be one of: Detection, Prevention"
+    error_message = "must be one of: \"Detection\", \"Prevention\""
   }
   validation {
     condition = alltrue([
@@ -353,7 +361,7 @@ EOT
         v.policy_settings == null || (v.policy_settings.log_scrubbing == null || (v.policy_settings.log_scrubbing.rule == null || alltrue([for item in v.policy_settings.log_scrubbing.rule : (contains(["RequestArgNames", "RequestCookieNames", "RequestHeaderNames", "RequestIPAddress", "RequestJSONArgNames", "RequestPostArgNames"], item.match_variable))])))
       )
     ])
-    error_message = "must be one of: RequestArgNames, RequestCookieNames, RequestHeaderNames, RequestIPAddress, RequestJSONArgNames, RequestPostArgNames"
+    error_message = "must be one of: \"RequestArgNames\", \"RequestCookieNames\", \"RequestHeaderNames\", \"RequestIPAddress\", \"RequestJSONArgNames\", \"RequestPostArgNames\""
   }
   validation {
     condition = alltrue([
@@ -361,7 +369,7 @@ EOT
         v.policy_settings == null || (v.policy_settings.log_scrubbing == null || (v.policy_settings.log_scrubbing.rule == null || alltrue([for item in v.policy_settings.log_scrubbing.rule : (item.selector_match_operator == null || (contains(["Equals", "EqualsAny"], item.selector_match_operator)))])))
       )
     ])
-    error_message = "must be one of: Equals, EqualsAny"
+    error_message = "must be one of: \"Equals\", \"EqualsAny\""
   }
   validation {
     condition = alltrue([
@@ -371,6 +379,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
