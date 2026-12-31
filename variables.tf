@@ -310,10 +310,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.web_application_firewall_policies : (
-        alltrue([for item in v.managed_rules.managed_rule_set : (item.rule_group_override == null || alltrue([for item in item.rule_group_override : (item.rule == null || alltrue([for item in item.rule : (item.action == null || (contains(["Allow", "AnomalyScoring", "Block", "JSChallenge", "Log"], item.action)))]))]))])
+        alltrue([for item in v.managed_rules.managed_rule_set : (item.rule_group_override == null || alltrue([for item in item.rule_group_override : (item.rule == null || alltrue([for item in item.rule : (item.action == null || (contains(["Allow", "AnomalyScoring", "Block", "CAPTCHA", "JSChallenge", "Log"], item.action)))]))]))])
       )
     ])
-    error_message = "must be one of: \"Allow\", \"AnomalyScoring\", \"Block\", \"JSChallenge\", \"Log\""
+    error_message = "must be one of: \"Allow\", \"AnomalyScoring\", \"Block\", \"CAPTCHA\", \"JSChallenge\", \"Log\""
   }
   validation {
     condition = alltrue([
